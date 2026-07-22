@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import './ProductList.css'
 import CartItem from './CartItem';
+import { addItem, CartSlice } from './CartSlice';
+
 function ProductList({ onHomeClick }) {
     const [showCart, setShowCart] = useState(false);
     const [showPlants, setShowPlants] = useState(false); // State to control the visibility of the About Us page
+    const [addedToCart, setAddedToCart] = useState([{}])
 
     const plantsArray = [
         {
@@ -252,6 +255,12 @@ function ProductList({ onHomeClick }) {
         e.preventDefault();
         setShowCart(false);
     };
+
+    const handleAddToCart = (plant) => {
+       dispatchEvent(addItem(plant));
+       setAddedToCart((prevState) => ({...prevState, [plant.name]: true}));
+    }
+
     return (
         <div>
             <div className="navbar" style={styleObj}>
@@ -274,9 +283,23 @@ function ProductList({ onHomeClick }) {
             </div>
             {!showCart ? (
                 <div className="product-grid">
-
-
-                </div>
+                {plantsArray.map((category,index) => (
+                    <>
+                    <h2>{category.category}</h2>
+                    <div className="product-list" key={index}>
+                        {category.plants.map((plant, plantIndex) =>(
+                        <div className="product-card" key={plantIndex}>
+                            <img className="product-image" src={plant.image} alt={plant.name} />
+                            <div className='product-title'>{plant.name}</div>
+                            <div className="product-description">{plant.description}</div>
+                            <div className="product-cost">{plant.cost}</div>
+                            <button className="product-button" onClick={() => handleAddToCart(plant)}>Add To Cart</button>
+                        </div> 
+                        ))}
+                    </div>
+                    </>
+                ))}
+                </div>//end div className="product-grid"
             ) : (
                 <CartItem onContinueShopping={handleContinueShopping} />
             )}
